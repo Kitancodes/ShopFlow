@@ -1,0 +1,5 @@
+apiVersion: v2
+name: notifications
+description: Helm chart for ShopFlow Notifications Service
+version: "0.1.0"
+appVersion: "1.0.0"

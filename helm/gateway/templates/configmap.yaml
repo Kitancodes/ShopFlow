@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-configmap
+  namespace: shopflow
+data:
+  ORDER_SERVICE_URL: {{ .Values.config.orderServiceUrl }}
+  NOTIFICATION_SERVICE_URL: {{ .Values.config.notificationServiceUrl }}
+
