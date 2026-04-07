@@ -10,7 +10,7 @@ spec:
     requests:
       storage: 1Gi
 ---
-apiVersion: v1
+apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: postgres-notifications
@@ -25,35 +25,34 @@ spec:
     metadata:
       labels:
         app: postgres-notifications
-  spec:
-    containers:
-      - name: postgres
-        image: postgres:15
-        ports:
-          - containerPort: 5432
-        env:
-          - name: POSTGRES_DB
-            valueFrom:
-              secretKeyRef:
-                name: notifications-secret
-                key: DB_NAME
-          - name: POSTGRES_USER
-            valueFrom:
-              secretKeyRef:
-                name: notifications-secret
-                key: DB_USER
-          - name: POSTGRES_PASSWORD
-            valueFrom:
-              secretKeyRef:
-                name: notifications-secret
-                key: DB_PASSWORD
-        volumeMounts:
-          - name: postgres_notifications-storage
-            mountPath: /var/lib/postgresql/data
-        volumes:
-          - names: postgres-notifications
-            persistentVolumeClaim:
-              claimName: postgres-notifications-pvc
+    spec: # Pod Spec
+      containers:
+        - name: postgres
+          image: postgres:15
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: notifications-secret
+                  key: DB_NAME
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: notifications-secret
+                  key: DB_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: notifications-secret
+                  key: DB_PASSWORD
+          volumeMounts:
+            - name: postgres-notifications-storage
+              mountPath: /var/lib/postgresql/data
+      volumes: 
+        - name: postgres-notifications-storage
+          emptyDir: {}                   
 ---
 apiVersion: v1
 kind: Service

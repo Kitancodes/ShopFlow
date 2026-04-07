@@ -11,7 +11,7 @@ config:
   dbName: ordersdb
   notificationServiceUrl: "http://notification-service:8001"
 secret:
-  dbuser: b3JkZXJzdXNlcg==
+  dbUser: b3JkZXJzdXNlcg==
   dbPassword: b3JkZXJzcGFzc3dvcmQ=
   dbName: b3JkZXJzZGI=
 resources:

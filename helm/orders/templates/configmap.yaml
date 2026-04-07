@@ -5,6 +5,6 @@ metadata:
   namespace: shopflow
 data:
   DB_HOST: {{ .Values.config.dbHost }}
-  DB_PORT: {{ .Values.config.dbPort }}
+  DB_PORT: "{{ .Values.config.dbPort }}"
   DB_NAME: {{ .Values.config.dbName }}
   NOTIFICATION_SERVICE_URL: {{ .Values.config.notificationServiceUrl }}

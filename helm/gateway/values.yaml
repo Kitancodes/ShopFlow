@@ -4,7 +4,9 @@ image:
   tag: "v1"
   pullPolicy: IfNotPresent
 service:
-  port: 8002
+  type: ClusterIP
+  port: 80
+  targetPort: 8002
 config:
   orderServiceUrl: "http://order-service:8000"
   notificationServiceUrl: "http://notification-service:8001"

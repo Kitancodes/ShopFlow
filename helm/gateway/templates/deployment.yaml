@@ -23,12 +23,12 @@ spec:
             - name: ORDER_SERVICE_URL
               valueFrom:
                 configMapKeyRef:
-                  name: gateway-config
+                  name: gateway-configmap
                   key: ORDER_SERVICE_URL
             - name: NOTIFICATION_SERVICE_URL
               valueFrom:
                 configMapKeyRef:
-                  name: gateway-config
+                  name: gateway-configmap
                   key: NOTIFICATION_SERVICE_URL
           resources:
             requests:
@@ -40,13 +40,13 @@ spec:
           livenessProbe:
             httpGet:
               path: /health
-              port: {{ .Values.service.port }}
-            initialDelaySeconds: 15
-            periodSeconds: 20
+              port: 8002
+            initialDelaySeconds: 5
+            periodSeconds: 10
           readinessProbe:
             httpGet:
               path: /health
-              port: {{ .Values.service.port }}
+              port: 8002
             initialDelaySeconds: 5
             periodSeconds: 10
 

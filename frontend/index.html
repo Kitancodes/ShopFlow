@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopFlow | Cloud Native Demo</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135s, #667eea 0%, #764ba2 100%); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; color: #2d3436; }
+        .card { background: white; padding: 2.5rem; border-radius: 16px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); text-align: center; width: 380px; transition: transform 0.3s ease; }
+        .card:hover { transform: translateY(-5px); }
+        h1 { margin-top: 0; color: #4834d4; font-size: 2rem; letter-spacing: -1px; }
+        .badge { background: #f1f2f6; color: #57606f; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; margin-bottom: 1.5rem; display: inline-block; }
+        p { color: #636e72; line-height: 1.6; margin-bottom: 2rem; }
+        button { background: #4834d4; color: white; border: none; padding: 14px 28px; border-radius: 8px; cursor: pointer; font-size: 1.1rem; font-weight: 600; transition: all 0.2s; width: 100%; box-shadow: 0 4px 15px rgba(72, 52, 212, 0.3); }
+        button:hover { background: #686de0; box-shadow: 0 6px 20px rgba(72, 52, 212, 0.4); }
+        button:active { transform: scale(0.98); }
+        button:disabled { background: #dcdde1; cursor: not-allowed; box-shadow: none; }
+        #status { margin-top: 1.5rem; padding: 12px; border-radius: 8px; display: none; font-size: 0.95rem; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .success { background: #ebfaf0; color: #218c74; border: 1px solid #218c74; display: block !important; }
+        .error { background: #fff5f5; color: #c0392b; border: 1px solid #c0392b; display: block !important; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="badge">EKS Production Environment</div>
+    <h1>🛒 ShopFlow</h1>
+    <p>This UI interacts directly with your <strong>Gateway Service</strong> via the AWS Load Balancer.</p>
+    
+    <button id="orderBtn">Place Sample Order</button>
+    
+    <div id="status"></div>
+</div>
+
+<script>
+    // Your specific AWS Ingress URL
+    const GATEWAY_URL = "http://ab792b7c8e3474aaf9b894e665c8e0fe-1060478869.us-east-1.elb.amazonaws.com";
+    
+    const btn = document.getElementById('orderBtn');
+    const status = document.getElementById('status');
+
+    btn.addEventListener('click', async () => {
+        // UI Feedback
+        btn.disabled = true;
+        status.className = '';
+        status.innerText = "⏳ Communicating with EKS...";
+        status.style.display = "block";
+
+        try {
+            // Hitting the /health endpoint of your Gateway
+            const response = await fetch(`${GATEWAY_URL}/health`, {
+                method: 'GET',
+                mode: 'cors' // Attempting to handle CORS
+            });
+            
+            if (response.ok) {
+                status.innerText = "🚀 Success! Gateway responded 200 OK";
+                status.classList.add('success');
+            } else {
+                status.innerText = `⚠️ Gateway error: ${response.status}`;
+                status.classList.add('error');
+            }
+        } catch (err) {
+            console.error("Fetch Error:", err);
+            status.innerText = "Connection Failed (CORS or Network Error)";
+            status.classList.add('error');
+        } finally {
+            btn.disabled = false;
+        }
+    });
+</script>
+
+</body>
+</html>
