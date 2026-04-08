@@ -56,14 +56,14 @@ def list_orders(db: Session = Depends(get_db)):
 
 @app.get("/orders/{order_id}")
 def get_order(order_id: int, db: Session = Depends(get_db)):
-    order = db.query(models.Order).filter(Order.id == order_id).first()
+    order = db.query(models.Order).filter(models.Order.id == order_id).first()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
     return order
 
 @app.put("/orders/{order_id}")
 def update_order(order_id: int, update: OrderUpdate, db: Session = Depends(get_db)):
-    order = db.query(models.Order).filter(Order.id == order_id).first()
+    order = db.query(models.Order).filter(models.Order.id == order_id).first()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
     order.status = update.status
@@ -74,7 +74,7 @@ def update_order(order_id: int, update: OrderUpdate, db: Session = Depends(get_d
 
 @app.delete("/orders/{order_id}", status_code=204)
 def delete_order(order_id: int, db: Session = Depends(get_db)):
-    order = db.query(models.Order).filter(Order.id == order_id).first()
+    order = db.query(models.Order).filter(models.Order.id == order_id).first()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
     db.delete(order)
