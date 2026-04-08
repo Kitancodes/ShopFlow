@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from datetime import datetime
 from database import engine, get_db, Base
+from . import models
 from models import Order
 
 Base.metadata.create_all(bind=engine)
