@@ -8,49 +8,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.9'
-      - name: Install Dependencies
+      - name: Setup & Lint
         run: |
-          python -m pip install --upgrade pip
-          pip install flake8
-          find ./services -name "requirements.txt" -exec pip install -r {} +
-      - name: Lint Code
-        run: flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-
-build-and-push:
-  needs: test
-  runs-on: ubuntu-latest
+          pip install flake8 && find ./services -name "requirements.txt" -exec pip install -r {} +
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+  
+  build-and-push:
+    needs: test
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
-      - name: Login to Docker Hub
+      - name: Docker Login
         uses: docker/login-action@v2
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
-      - name: Build and Push Services
+      - name: Build & Push
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/shopflow-gateway ./services/gateway
-          docker push ${{ secrets.DOCKER_USERNAME }}/shopflow-gateway
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/shopflow-orders ./services/orders
-          docker push ${{ secrets.DOCKER_USERNAME }}/shopflow-orders
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/shopflow-notifications ./services/notifications
-          docker push ${{ secrets.DOCKER_USERNAME }}/shopflow-notifications
-
-deploy-to-eks:
-  needs: build-and-push
-  runs-on: ubuntu-latest
+          for service in gateway orders notifications; do
+            docker build -t ${{ secrets.DOCKER_USERNAME }}/shopflow-$service ./services/$service
+            docker push ${{ secrets.DOCKER_USERNAME }}/shopflow-$service
+          done
+    
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
-      - name: Configure AWS
-        uses: aws-actions/configure-aws-credentials@v2
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: us-east-1
-      - name: Update Kubeconfig
-        run: aws eks update-kubeconfig --name shop-flow-cluster --region us-east-1
-      - name: Apply K8s Manifests
-        run: kubectl apply -f kubernetes/
+      - name: AWS Setup & Deploy
+        run: |
+          aws configure set aws_access_key_id ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws configure set aws_secret_access_key ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws eks update-kubeconfig --name shop-flow-cluster --region us-east-1
+          kubectl apply -f kubernetes/
+
+
+
