@@ -52,7 +52,7 @@ def create_order(order: OrderCreate, db: Session = Depends(get_db)):
 
 @app.get("/orders")
 def list_orders(db: Session = Depends(get_db)):
-    return db.query(Order).all()
+    return db.query(models.Order).all()
 
 @app.get("/orders/{order_id}")
 def get_order(order_id: int, db: Session = Depends(get_db)):
