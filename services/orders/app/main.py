@@ -39,7 +39,7 @@ def health():
 
 @app.post("/orders", status_code=201)
 def create_order(order: OrderCreate, db: Session = Depends(get_db)):
-    new_order = Order(
+    new_order = models.Order(
         item=order.item,
         quantity=order.quantity,
         status="pending"
