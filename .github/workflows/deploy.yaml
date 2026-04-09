@@ -30,10 +30,10 @@ jobs:
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
-    for service in gateway orders notifications; do
-      docker build -t $DOCKERHUB_USERNAME/shopflow-$service:latest -f ./services/$service/app/Dockerfile ./services/$service/app
-      docker push $DOCKERHUB_USERNAME/shopflow-$service:latest
-    done
+          for service in gateway orders notifications; do
+          docker build -t $DOCKERHUB_USERNAME/shopflow-$service:latest -f ./services/$service/app/Dockerfile ./services/$service/app
+          docker push $DOCKERHUB_USERNAME/shopflow-$service:latest
+        done
 
   deploy:
     needs: build
