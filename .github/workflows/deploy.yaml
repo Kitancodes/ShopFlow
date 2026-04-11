@@ -45,7 +45,22 @@ jobs:
           aws configure set aws_access_key_id ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws configure set aws_secret_access_key ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws eks update-kubeconfig --name shopflow-cluster --region us-east-1
-          kubectl apply -f kubernetes/
+
+      - name: Install Helm
+        uses: azure/setup-helm@v3
+        with:
+          version: 'latest'
+
+      - name: Deploy Gateway
+        run: helm upgrade --install gateway ./helm/gateway --values ./helm/gateway/values.yaml
+
+      - name: Deploy Orders
+        run: helm upgrade --install orders .helm/orders --values .helm/orders/values.yaml
+
+      - name: Deploy Notifications
+        run: helm upgrade -- install notifications .helm/notifications --values .helm/notifications/values.yaml
+
+      
 
 
 
