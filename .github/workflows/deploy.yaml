@@ -57,11 +57,12 @@ jobs:
         with:
           version: 'latest'
 
-      - name: Deploy Gateway
-        run: helm upgrade --install gateway ./helm/gateway --values ./helm/gateway/values.yaml --debug
-
-      - name: Deploy Orders
-        run: helm upgrade --install orders ./helm/orders --values ./helm/orders/values.yaml --debug
-
-      - name: Deploy Notifications
-        run: helm upgrade --install notifications ./helm/notifications --values ./helm/notifications/values.yaml --debug
+      - name: Deploy All Services
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: us-east-1
+        run: |
+          helm upgrade --install gateway ./helm/gateway --values ./helm/gateway/values.yaml --debug
+          helm upgrade --install orders ./helm/orders --values ./helm/orders/values.yaml --debug
+          helm upgrade --install notifications ./helm/notifications --values ./helm/notifications/values.yaml --debug
