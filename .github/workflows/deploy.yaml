@@ -40,11 +40,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
-      - name: AWS Setup & Deploy
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Update Kubeconfig
         run: |
-          aws configure set aws_access_key_id ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws configure set aws_secret_access_key ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws eks update-kubeconfig --name shopflow-cluster --region us-east-1
+          aws eks update-kubeconfig --region us-east-1 --name shopflow-cluster
 
       - name: Install Helm
         uses: azure/setup-helm@v3
@@ -52,15 +58,10 @@ jobs:
           version: 'latest'
 
       - name: Deploy Gateway
-        run: helm upgrade --install gateway ./helm/gateway --values ./helm/gateway/values.yaml
+        run: helm upgrade --install gateway ./helm/gateway --values ./helm/gateway/values.yaml --debug
 
       - name: Deploy Orders
-        run: helm upgrade --install orders .helm/orders --values .helm/orders/values.yaml
+        run: helm upgrade --install orders ./helm/orders --values ./helm/orders/values.yaml --debug
 
       - name: Deploy Notifications
-        run: helm upgrade -- install notifications .helm/notifications --values .helm/notifications/values.yaml
-
-      
-
-
-
+        run: helm upgrade --install notifications ./helm/notifications --values ./helm/notifications/values.yaml --debug
