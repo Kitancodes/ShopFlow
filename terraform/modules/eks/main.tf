@@ -136,7 +136,7 @@ resource "aws_eks_node_group" "workers" {
 resource "aws_iam_openid_connect_provider" "github" {
   url             = "https://token.actions.githubusercontent.com"
   client_id_list  = ["sts.amazonaws.com"]
-  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1"] # Standard GitHub thumbprint
+  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1"] 
 }
 
 
@@ -186,4 +186,20 @@ resource "aws_eks_access_policy_association" "github_admin" {
   access_scope {
     type = "cluster"
   }
+}
+
+resource "aws_iam_role_policy" "github_actions_eks_describe" {
+  name = "shopflow-github-describe-policy"
+  role = aws_iam_role.github_actions_role.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action   = "eks:DescribeCluster"
+        Effect   = "Allow"
+        Resource = "arn:aws:eks:us-east-1:839950285905:cluster/shopflow-cluster"
+      }
+    ]
+  })
 }
