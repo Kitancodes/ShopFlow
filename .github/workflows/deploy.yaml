@@ -61,6 +61,6 @@ jobs:
 
       - name: Deploy All Services
         run: |
-          helm upgrade --install gateway ./helm/gateway --values ./helm/gateway/values.yaml --debug
-          helm upgrade --install orders ./helm/orders --values ./helm/orders/values.yaml --debug
-          helm upgrade --install notifications ./helm/notifications --values ./helm/notifications/values.yaml --debug
+          helm upgrade --install gateway ./helm/gateway --values ./helm/gateway/values.yaml --namespace shopflow --create-namespace --debug
+          helm upgrade --install orders ./helm/orders --values ./helm/orders/values.yaml --namespace shopflow --create-namespace --debug
+          helm upgrade --install notifications ./helm/notifications --values ./helm/notifications/values.yaml --namespace shopflow --create-namespace --debug
