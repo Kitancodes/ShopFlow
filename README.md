@@ -1,12 +1,12 @@
 # ShopFlow
 
-ShopFlow is a microservices-based e-commerce backend that I built as my flagshp cloud and DevOps engineering project. ShopFlow is the project where everything I have been learning came together. 
+ShopFlow is a microservices-based e-commerce backend that I built as my flagship cloud and DevOps engineering project. ShopFlow is the project where everything I have been learning came together. 
 
 ## Why ShopFlow and What It Does
 
 I built ShopFlow because I wanted to manage multiple services, handle inter-service communication, provision cloud infrastrycture as code, and keep everything observable and continously delivered. 
 
-The applicatuon is a simple e-commerce order system. A user can place an order through a frontend interface. That order gets process by the Order Service, which then notifies the Notification Service that something happened. Every interaction is routed through an API Gateway. This whole thing runs on Kubernetes on AWS EKS. 
+The application is a simple e-commerce order system. A user can place an order through a frontend interface. That order gets process by the Order Service, which then notifies the Notification Service that something happened. Every interaction is routed through an API Gateway. This whole thing runs on Kubernetes on AWS EKS. 
 
 Here is what each piece does:
 
@@ -45,7 +45,7 @@ The reason I used each tool:
 Building this project wasn't exactly smooth. Here are the real problems I hit and how I worked through them:
 
 **EBS CSI Driver and Persistent Storage**
-When I deployed PostgreSQL with PersistentVolumeClaims on EKS, the pods got stuck in Pending state. TheEBS CSI driver was crashing because it lacked the IAM permissions it needed. The proper fix is IRSA (IAM Roles for Service Accounts), which lets Kubernetes pods assume AWS IAM roles without hardcoded credentials.
+When I deployed PostgreSQL with PersistentVolumeClaims on EKS, the pods got stuck in Pending state. The EBS CSI driver was crashing because it lacked the IAM permissions it needed. The proper fix is IRSA (IAM Roles for Service Accounts), which lets Kubernetes pods assume AWS IAM roles without hardcoded credentials.
 
 Rather than block the rest of the project on this, I switched to `emptyDir` for storage — ephemeral storage that lives on the node. Data does not survive pod restarts, but everything else works correctly. In production this would be non-negotiable to fix.
 
@@ -67,9 +67,15 @@ I ran `terraform destroy` after verifying the deployment each session. The infra
 In the /evidence and /monitoring folders, you will find:
 
 - **Grafana Dashboard:** Charts showing exactly how much CPU and RAM my ShopFlow pods were using at a 5k spike order request
-- **Frontend UI:** Screenshot of the ShopFlow UI running live. 
-- **Pod Status:** Screenshot of my terminal showing all pods in a 1/1 Running state.
-- **GitHub Actions Log:** Evidence of my GitHub Actions pipelines turning green. 
+- **ShopFlow UI:** Screenshot of the ShopFlow UI running live. 
+- **k8s Pod Status:** Screenshot of my terminal showing all pods in a 1/1 Running state.
+- **GitHub Actions Success:** Evidence of my GitHub Actions pipelines turning green. 
+
+### Visual Evidence
+![Grafana Dashboard](./evidence/grafana-spike.png)
+![ShopFlow UI](./evidence/frontend-success.png)
+![K8s Pods Status](./evidence/k8s-pods-running.png)
+![GitHub Actions Success](./evidence/github-actions-success.png)
 
 ## What I Learnt
 
