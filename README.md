@@ -157,4 +157,4 @@ echo -n "your_db_password" | base64
 echo -n "your_db_name" | base64
 ```
 
-Never commit real credentials to version control!!!
+You should never commit real credentials to version control.
